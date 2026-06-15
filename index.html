@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一杯酒，一个问题｜Deep Talk 互动墙</title>
+  <style>
+    :root {
+      --ink: #f5efe2;
+      --ink-strong: #fff8ea;
+      --night: #171514;
+      --wood: #2b211c;
+      --paper: #f1e4cf;
+      --paper-soft: #ead9bf;
+      --paper-warm: #f8edd8;
+      --line: rgba(244, 226, 195, 0.22);
+      --line-dark: rgba(77, 54, 43, 0.26);
+      --muted: #bda98e;
+      --wine: #8e4e4b;
+      --moss: #6d8060;
+      --brass: #c9a66b;
+      --shadow: rgba(0, 0, 0, 0.36);
+      --radius: 8px;
+      --sans: "PingFang SC", "Hiragino Sans GB", "STHeiti", "Microsoft YaHei", sans-serif;
+      --serif: "Songti SC", "Songti TC", "Songti", "STSong", serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--night);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--sans);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(180deg, #191615 0%, #221b18 48%, #171514 100%);
+      letter-spacing: 0;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.34;
+      mix-blend-mode: soft-light;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0 1px, transparent 1px 4px);
+      z-index: 20;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px clamp(18px, 4vw, 54px);
+      background: linear-gradient(180deg, rgba(23, 21, 20, 0.86), rgba(23, 21, 20, 0));
+      color: rgba(245, 239, 226, 0.86);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brass);
+      box-shadow: 0 0 16px rgba(201, 166, 107, 0.52);
+    }
+
+    .nav {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      color: rgba(245, 239, 226, 0.68);
+    }
+
+    .nav a {
+      border-bottom: 1px solid transparent;
+      padding-bottom: 3px;
+    }
+
+    .nav a:hover { border-color: rgba(201, 166, 107, 0.7); color: var(--ink); }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 0.86fr) minmax(520px, 1.14fr);
+      align-items: stretch;
+      padding: 78px clamp(18px, 4vw, 54px) 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 22% 17%, rgba(201, 166, 107, 0.16), transparent 28%),
+        linear-gradient(115deg, rgba(142, 78, 75, 0.14), transparent 42%),
+        linear-gradient(0deg, rgba(0, 0, 0, 0.38), transparent 48%);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 560px;
+      padding: 6vh 0 10vh;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      gap: 10px;
+      color: var(--brass);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid rgba(201, 166, 107, 0.34);
+      border-radius: 999px;
+      padding: 9px 13px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(52px, 8vw, 112px);
+      line-height: 0.98;
+      margin: 28px 0 22px;
+      font-weight: 600;
+      color: var(--ink-strong);
+      text-wrap: balance;
+    }
+
+    .hero-copy p {
+      max-width: 520px;
+      margin: 0;
+      font-size: clamp(17px, 2vw, 23px);
+      line-height: 1.78;
+      color: rgba(245, 239, 226, 0.76);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 239, 226, 0.22);
+      color: var(--ink);
+      font-size: 13px;
+      background: rgba(245, 239, 226, 0.06);
+    }
+
+    .button.primary {
+      color: #201712;
+      background: var(--brass);
+      border-color: var(--brass);
+    }
+
+    .wall-stage {
+      position: relative;
+      z-index: 1;
+      min-height: calc(100vh - 122px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 0 0;
+    }
+
+    .wall {
+      width: min(100%, 820px);
+      aspect-ratio: 1.2;
+      position: relative;
+      border: 1px solid rgba(245, 239, 226, 0.14);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 46px 46px,
+        linear-gradient(0deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 46px 46px,
+        linear-gradient(135deg, rgba(67, 48, 38, 0.86), rgba(30, 24, 21, 0.96));
+      box-shadow: 0 34px 90px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .wall::before {
+      content: "";
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      top: 54px;
+      height: 1px;
+      background: rgba(201, 166, 107, 0.36);
+      box-shadow: 0 135px rgba(201, 166, 107, 0.22), 0 270px rgba(201, 166, 107, 0.18);
+    }
+
+    .wall-title {
+      position: absolute;
+      left: 34px;
+      top: 26px;
+      font-family: var(--serif);
+      font-size: clamp(24px, 3.8vw, 44px);
+      color: var(--paper-warm);
+    }
+
+    .wall-sub {
+      position: absolute;
+      right: 34px;
+      top: 38px;
+      color: rgba(245, 239, 226, 0.58);
+      font-size: 12px;
+    }
+
+    .note {
+      position: absolute;
+      width: 165px;
+      min-height: 118px;
+      padding: 18px 16px 14px;
+      color: #2d221d;
+      background: var(--paper);
+      box-shadow: 0 16px 28px rgba(0,0,0,0.2);
+      transform: rotate(var(--r, -2deg));
+      border: 1px solid rgba(77, 54, 43, 0.16);
+    }
+
+    .note.answer { background: #f7ecd8; }
+    .note.echo { background: #eadbc0; }
+    .note:nth-of-type(2n) { --r: 2.5deg; }
+    .note:nth-of-type(3n) { --r: -4deg; }
+
+    .pin {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: var(--wine);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.22);
+    }
+
+    .note small {
+      display: block;
+      color: rgba(45, 34, 29, 0.58);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .note strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.32;
+      font-weight: 600;
+    }
+
+    .note p {
+      margin: 10px 0 0;
+      color: rgba(45, 34, 29, 0.76);
+      font-size: 12px;
+      line-height: 1.58;
+    }
+
+    .hearts {
+      display: flex;
+      gap: 4px;
+      margin-top: 12px;
+      color: var(--wine);
+      font-size: 14px;
+    }
+
+    .note-1 { left: 8%; top: 22%; }
+    .note-2 { left: 35%; top: 18%; }
+    .note-3 { right: 8%; top: 23%; }
+    .note-4 { left: 16%; bottom: 15%; }
+    .note-5 { left: 43%; bottom: 13%; }
+    .note-6 { right: 10%; bottom: 17%; }
+
+    .bar-shelf {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 74px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.34)),
+        linear-gradient(90deg, #2f211b, #4b3427 44%, #241915);
+      border-top: 1px solid rgba(201, 166, 107, 0.28);
+    }
+
+    .glass {
+      position: absolute;
+      bottom: 18px;
+      left: 38px;
+      width: 42px;
+      height: 50px;
+      border: 1px solid rgba(245, 239, 226, 0.35);
+      border-radius: 4px 4px 13px 13px;
+      background: linear-gradient(180deg, transparent 36%, rgba(201, 166, 107, 0.42) 37%);
+    }
+
+    .sections {
+      padding: 56px clamp(18px, 4vw, 54px) 90px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin: 0 0 28px;
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+    }
+
+    .section-head h2 {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4vw, 58px);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--ink-strong);
+    }
+
+    .section-head p {
+      max-width: 470px;
+      color: rgba(245, 239, 226, 0.66);
+      line-height: 1.76;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .flow-item {
+      min-height: 220px;
+      padding: 26px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.03), transparent),
+        rgba(30, 24, 21, 0.72);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flow-num {
+      color: var(--brass);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+    }
+
+    .flow-item h3 {
+      font-family: var(--serif);
+      font-size: 27px;
+      line-height: 1.18;
+      margin: 22px 0 12px;
+      color: var(--paper-warm);
+    }
+
+    .flow-item p {
+      margin: 0;
+      color: rgba(245, 239, 226, 0.62);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .zone {
+      min-height: 250px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      background: rgba(245, 239, 226, 0.045);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .zone .label {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(201, 166, 107, 0.42);
+      color: var(--brass);
+      font-size: 13px;
+    }
+
+    .zone h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 42px 0 12px;
+      color: var(--paper-warm);
+    }
+
+    .zone p {
+      margin: 0;
+      color: rgba(245, 239, 226, 0.62);
+      line-height: 1.68;
+      font-size: 14px;
+    }
+
+    .cards-preview {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card-preview {
+      min-height: 470px;
+      padding: 34px;
+      background: var(--paper-warm);
+      color: #2e231d;
+      border: 1px solid rgba(77, 54, 43, 0.22);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-preview::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(77, 54, 43, 0.16);
+      pointer-events: none;
+    }
+
+    .card-preview.answer-card { background: #efe0c6; }
+
+    .card-preview .type {
+      color: var(--wine);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .card-preview h3 {
+      font-family: var(--serif);
+      font-size: clamp(38px, 5vw, 62px);
+      line-height: 1.05;
+      margin: 28px 0 28px;
+    }
+
+    .write-line {
+      height: 34px;
+      border-bottom: 1px solid rgba(46, 35, 29, 0.34);
+      margin-bottom: 16px;
+    }
+
+    .card-meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 12px 0 22px;
+      font-size: 13px;
+      color: rgba(46, 35, 29, 0.68);
+    }
+
+    .card-meta span {
+      border-bottom: 1px solid rgba(46, 35, 29, 0.28);
+      padding-bottom: 8px;
+    }
+
+    .card-note {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      color: rgba(46, 35, 29, 0.62);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .heart-slots {
+      display: flex;
+      gap: 7px;
+      white-space: nowrap;
+      color: var(--wine);
+      font-size: 17px;
+    }
+
+    .rules-panel {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .quote-panel {
+      padding: 42px;
+      border: 1px solid rgba(201, 166, 107, 0.3);
+      background:
+        linear-gradient(140deg, rgba(109, 128, 96, 0.14), transparent 42%),
+        rgba(245, 239, 226, 0.045);
+    }
+
+    .quote-panel blockquote {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(30px, 4vw, 58px);
+      line-height: 1.25;
+      color: var(--paper-warm);
+    }
+
+    .quote-panel p {
+      margin: 28px 0 0;
+      line-height: 1.8;
+      color: rgba(245, 239, 226, 0.64);
+    }
+
+    .rule-list {
+      border: 1px solid var(--line);
+      background: rgba(245, 239, 226, 0.045);
+      padding: 30px;
+    }
+
+    .rule-list h3 {
+      font-family: var(--serif);
+      font-size: 31px;
+      margin: 0 0 18px;
+    }
+
+    .rule-list ul {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      display: grid;
+      gap: 16px;
+    }
+
+    .rule-list li {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 12px;
+      color: rgba(245, 239, 226, 0.7);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .rule-list li::before {
+      content: "♡";
+      color: var(--brass);
+      margin-top: 1px;
+    }
+
+    .sop {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .sop-column {
+      padding: 28px;
+      min-height: 260px;
+      background: rgba(30, 24, 21, 0.76);
+    }
+
+    .sop-column h3 {
+      font-family: var(--serif);
+      font-size: 28px;
+      margin: 0 0 18px;
+      color: var(--paper-warm);
+    }
+
+    .sop-column ul {
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(245, 239, 226, 0.66);
+      line-height: 1.78;
+      font-size: 14px;
+    }
+
+    .seed-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(190px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .seed {
+      min-height: 170px;
+      padding: 22px;
+      color: #2e231d;
+      background: var(--paper);
+      border: 1px solid rgba(77, 54, 43, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .seed span {
+      color: rgba(46, 35, 29, 0.5);
+      font-size: 12px;
+    }
+
+    .seed p {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.42;
+    }
+
+    .footer {
+      padding: 40px clamp(18px, 4vw, 54px) 54px;
+      color: rgba(245, 239, 226, 0.54);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .hero-copy {
+        max-width: none;
+        padding: 52px 0 30px;
+      }
+
+      .wall-stage {
+        min-height: 560px;
+        padding-bottom: 20px;
+      }
+
+      .flow-grid,
+      .layout-grid,
+      .sop {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .rules-panel,
+      .cards-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav { display: none; }
+
+      .hero {
+        padding-inline: 16px;
+      }
+
+      .wall {
+        aspect-ratio: auto;
+        min-height: 620px;
+      }
+
+      .wall-title { left: 20px; top: 20px; }
+      .wall-sub { left: 20px; right: 20px; top: 70px; }
+      .note { width: 142px; min-height: 110px; padding: 16px 13px 12px; }
+      .note-1 { left: 8%; top: 18%; }
+      .note-2 { left: 47%; top: 20%; }
+      .note-3 { left: 15%; top: 42%; right: auto; }
+      .note-4 { left: 52%; bottom: 28%; }
+      .note-5 { left: 8%; bottom: 10%; }
+      .note-6 { right: 7%; bottom: 9%; }
+
+      .section-head {
+        display: block;
+      }
+
+      .section-head p {
+        margin-top: 12px;
+      }
+
+      .flow-grid,
+      .layout-grid,
+      .sop {
+        grid-template-columns: 1fr;
+      }
+
+      .card-preview {
+        min-height: 430px;
+        padding: 26px;
+      }
+
+      .card-note {
+        left: 26px;
+        right: 26px;
+        display: block;
+      }
+
+      .heart-slots {
+        margin-top: 10px;
+      }
+
+      .footer {
+        display: block;
+      }
+    }
+
+    @media print {
+      .topbar, .hero-actions, .grain { display: none; }
+      body { background: #171514; }
+      .hero { min-height: auto; page-break-after: always; }
+      .sections { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header class="topbar">
+    <div class="brand-mark">DEEP TALK WALL</div>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#flow">流程</a>
+      <a href="#wall">墙面</a>
+      <a href="#cards">卡片</a>
+      <a href="#rules">规则</a>
+      <a href="#sop">执行</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow">Opening Ritual · 7 Days</div>
+        <h1 id="hero-title">一杯酒，<br>一个问题</h1>
+        <p>把你的问题留在这里，也把一个陌生人的问题轻轻接住。这里不是热闹的游戏墙，而是酒馆里一片可以慢下来、可以认真、也可以匿名的绿洲。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#flow">查看落地流程</a>
+          <a class="button" href="#cards">查看卡片模板</a>
+        </div>
+      </div>
+
+      <div class="wall-stage" aria-label="互动墙视觉模拟">
+        <div class="wall">
+          <div class="wall-title">一杯酒，一个问题</div>
+          <div class="wall-sub">Tonight, leave a question. Answer one gently.</div>
+
+          <article class="note note-1">
+            <span class="pin"></span>
+            <small>Q018</small>
+            <strong>你最近最需要被理解的是什么？</strong>
+          </article>
+
+          <article class="note answer note-2">
+            <span class="pin"></span>
+            <small>A026</small>
+            <strong>我希望有人知道，我已经很努力地在好好生活。</strong>
+            <div class="hearts">♡ ♡ ♡ ♡</div>
+          </article>
+
+          <article class="note echo note-3">
+            <span class="pin"></span>
+            <small>A041 · 7 HEARTS</small>
+            <strong>别急着变好，先允许自己今天只是撑住。</strong>
+            <div class="hearts">♥ ♥ ♥ ♥ ♥ ♥ ♥</div>
+          </article>
+
+          <article class="note note-4">
+            <span class="pin"></span>
+            <small>Q033</small>
+            <strong>有没有一句话，是你希望早点听到的？</strong>
+          </article>
+
+          <article class="note answer note-5">
+            <span class="pin"></span>
+            <small>A052</small>
+            <strong>你不必每一次都表现得很懂事。</strong>
+            <div class="hearts">♡ ♡</div>
+          </article>
+
+          <article class="note note-6">
+            <span class="pin"></span>
+            <small>Q057</small>
+            <strong>如果这杯酒能替你说话，它会说什么？</strong>
+          </article>
+
+          <div class="bar-shelf">
+            <div class="glass" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sections" id="flow">
+      <div class="section-head">
+        <h2>客人只需要<br>完成四个动作</h2>
+        <p>流程要足够轻，不让客人有负担；但又要有仪式感，让这一杯酒和这一张卡片变成开业期的记忆点。</p>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-item">
+          <div class="flow-num">01</div>
+          <div>
+            <h3>喝一杯</h3>
+            <p>开业前 7 天，每位到店客人获得一杯店内指定正装迎宾酒。</p>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-num">02</div>
+          <div>
+            <h3>留一问</h3>
+            <p>写下一个想交给下一位陌生人的问题，不需要完美，只需要真实一点。</p>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-num">03</div>
+          <div>
+            <h3>答一问</h3>
+            <p>从墙上选择一个有共鸣的问题，写下自己的回答，交给店员轻审核后上墙。</p>
+          </div>
+        </div>
+        <div class="flow-item">
+          <div class="flow-num">04</div>
+          <div>
+            <h3>画一心</h3>
+            <p>如果某个回答帮到了你，给它画一颗小爱心。满 7 颗心，店里再请作者一杯。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sections" id="wall">
+      <div class="section-head">
+        <h2>墙面分成<br>四个安静区域</h2>
+        <p>不是越满越好，而是让客人知道该在哪里看、在哪里写、在哪里把一个好答案留下来。</p>
+      </div>
+
+      <div class="layout-grid">
+        <div class="zone">
+          <div class="label">1</div>
+          <div>
+            <h3>今晚的问题</h3>
+            <p>当天新增、等待被回答的问题。适合放在最容易被看到的位置。</p>
+          </div>
+        </div>
+        <div class="zone">
+          <div class="label">2</div>
+          <div>
+            <h3>被接住的问题</h3>
+            <p>问题卡在上，回答卡在下。让陌生人的回应真正形成连接。</p>
+          </div>
+        </div>
+        <div class="zone">
+          <div class="label">3</div>
+          <div>
+            <h3>有回声的答案</h3>
+            <p>已经得到多颗心的回答，移到这里，让后来的人继续读到。</p>
+          </div>
+        </div>
+        <div class="zone">
+          <div class="label">4</div>
+          <div>
+            <h3>七颗心小酒区</h3>
+            <p>满 7 颗心的回答卡进入这里，作者可凭编号登记兑奖。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sections" id="cards">
+      <div class="section-head">
+        <h2>两张卡片<br>构成一个闭环</h2>
+        <p>问题卡负责打开内心，回答卡负责接住别人。卡面留白要足够多，让手写内容成为真正的主角。</p>
+      </div>
+
+      <div class="cards-preview">
+        <article class="card-preview">
+          <div class="type">QUESTION CARD</div>
+          <h3>我想问下一位</h3>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="card-note">
+            <span>这个问题不需要完美，只需要真实一点。</span>
+            <span>问题编号：Q____</span>
+          </div>
+        </article>
+
+        <article class="card-preview answer-card">
+          <div class="type">ANSWER CARD</div>
+          <h3>我想回答你</h3>
+          <div class="card-meta">
+            <span>问题编号：Q____</span>
+            <span>卡片编号：A____</span>
+            <span>昵称/代号：____</span>
+            <span>日期：____</span>
+          </div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="write-line"></div>
+          <div class="card-note">
+            <span>如果这句话帮到了你，请轻轻画一颗心。</span>
+            <span class="heart-slots">♡ ♡ ♡ ♡ ♡ ♡ ♡</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sections" id="rules">
+      <div class="section-head">
+        <h2>温柔需要边界</h2>
+        <p>Deep talk 最重要的不是深，而是舒服。匿名、轻审核和兑奖分离，能让氛围更安全。</p>
+      </div>
+
+      <div class="rules-panel">
+        <div class="quote-panel">
+          <blockquote>可以匿名，可以认真，也可以只写一句。</blockquote>
+          <p>请不要留下电话、二维码、住址或攻击性内容。客服微信只用于兑奖登记，不公开展示。内容不适合公开展示时，店里会温柔下架。</p>
+        </div>
+        <div class="rule-list">
+          <h3>兑奖机制</h3>
+          <ul>
+            <li>开业期前 7 天，每位客人赠送一杯店内指定正装迎宾酒。</li>
+            <li>一张回答卡累计 7 颗心，作者可再兑换一杯店内指定酒。</li>
+            <li>每张回答卡只兑奖一次，凭卡片编号与客服微信登记。</li>
+            <li>墙面不公开联系方式，保持匿名和松弛感。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sections" id="sop">
+      <div class="section-head">
+        <h2>每天只需要<br>轻维护 10 分钟</h2>
+        <p>这个玩法不依赖重运营。关键是开业前把种子问题放好，营业中轻介绍，打烊后把高共鸣内容留下来。</p>
+      </div>
+
+      <div class="sop">
+        <div class="sop-column">
+          <h3>营业前</h3>
+          <ul>
+            <li>补足问题卡、回答卡、笔和爱心标记。</li>
+            <li>整理四个墙面分区，保证标题清楚。</li>
+            <li>放入 5-10 张种子问题，避免墙面太空。</li>
+          </ul>
+        </div>
+        <div class="sop-column">
+          <h3>营业中</h3>
+          <ul>
+            <li>每桌轻介绍一次，不强推。</li>
+            <li>写好的卡先进入待审核盒。</li>
+            <li>店员轻审核后，按编号夹到对应区域。</li>
+          </ul>
+        </div>
+        <div class="sop-column">
+          <h3>打烊后</h3>
+          <ul>
+            <li>记录高爱心回答，检查是否满 7 颗心。</li>
+            <li>拍一张墙面照片留档。</li>
+            <li>每周保留一批特别温柔的卡。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sections">
+      <div class="section-head">
+        <h2>开业前先写好<br>一批种子问题</h2>
+        <p>墙不能空着等客人开始。先让朋友和员工写 50-80 张，让第一批客人一走近就知道这里已经有故事。</p>
+      </div>
+
+      <div class="seed-strip">
+        <article class="seed"><span>Q001</span><p>你最近最需要被理解的是什么？</p></article>
+        <article class="seed"><span>Q002</span><p>有没有一句话，是你希望早点听到的？</p></article>
+        <article class="seed"><span>Q003</span><p>如果今晚有人刚好很累，你想对他说什么？</p></article>
+        <article class="seed"><span>Q004</span><p>你是怎么熬过一段很难的日子的？</p></article>
+        <article class="seed"><span>Q005</span><p>如果这杯酒能替你说话，它会说什么？</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>一杯酒，一个问题 · Deep Talk Wall</span>
+    <span>开业期建议：每人一杯指定迎宾酒 · 7 颗心兑换一杯指定酒</span>
+  </footer>
+</body>
+</html>
